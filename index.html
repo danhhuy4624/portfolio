@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nguyen Danh Huy — Portfolio</title>
+<meta name="claude:search" content="A game-inventory styled personal portfolio for a graphic designer and network engineering student. Visitors browse projects as inventory items with rarity tiers, open each one in a detail view with a gallery, read a quest log of upcoming game-art projects, and can open a hidden terminal. Dark HUD look with signal-orange accents, expanded display type and a rotating wireframe globe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Concept: the portfolio is a game inventory. Ground = deep warm charcoal, accent = signal orange from the Hackathon 2025 key visual. */
+:root{color-scheme:light dark;--bg:light-dark(#ece6dc,#121014);--panel:light-dark(#f7f3ec,#1b181d);--line:light-dark(#cfc6b8,#2e2a31);--ink:light-dark(#18151a,#ece6dc);--dim:light-dark(#5d5660,#9a929c);--acc:#ff5a2e;--acc-ink:light-dark(#c4360f,#ff7a55);--epic:light-dark(#6b48d6,#a58cff);--rare:light-dark(#0f7b80,#4fc7c9);--hud:'Chakra Petch',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,5vw,52px)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.hud{font-family:var(--hud);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--hud);font-weight:700;font-size:15px}
+.logo b{display:grid;place-items:center;width:36px;height:36px;background:var(--acc);color:#120d0b;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);font-size:14px}
+.bar nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
+.bar nav a{font-family:var(--hud);font-weight:600;font-size:14px;text-decoration:none;padding:10px 12px;border-radius:4px;white-space:nowrap}
+.bar nav a:hover{background:var(--panel)}
+.term-btn{border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:14px;height:40px;padding:0 12px;border-radius:4px;flex:none}
+.term-btn:hover{border-color:var(--acc)}
+@media(max-width:620px){.bar nav a:nth-child(n+3){display:none}.logo span{display:none}}
+</style>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top"><b>NDH</b><span>Nguyen Danh Huy</span></a>
+    <nav aria-label="Sections">
+      <a href="#inventory">Inventory</a>
+      <a href="#quests">Quest log</a>
+      <a href="#loadout">Loadout</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="term-btn" id="termOpen" aria-label="Open terminal" title="Open terminal (press ` )">&gt;_</button>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:calc(100svh - 64px);padding-block:48px}
+.cls{display:inline-flex;gap:10px;align-items:center;font-family:var(--hud);font-weight:600;font-size:14px;color:var(--dim);margin-bottom:20px}
+.cls i{width:8px;height:8px;background:var(--acc);display:block;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero h1{font-size:clamp(44px,8vw,104px);letter-spacing:-.01em}
+.hero h1 span{display:block;font-size:.34em;font-stretch:100%;font-weight:800;line-height:1.15;margin-top:18px;color:var(--dim);max-width:18em}
+.pitch{font-size:clamp(17px,1.6vw,20px);max-width:34em;margin:24px 0 32px;color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;font-family:var(--hud);font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#120d0b}
+.btn:hover{transform:translateY(-2px)}
+.btn{transition:transform .15s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.chips span{font-family:var(--hud);font-size:13px;font-weight:600;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--dim)}
+.stage{position:relative;aspect-ratio:1;max-height:72svh;width:100%;margin-inline:auto}
+#globe{position:absolute;inset:-6%;width:112%;height:112%}
+.fan{position:absolute;inset:0;display:grid;place-items:center}
+.fan button{all:unset;cursor:pointer;position:absolute;width:46%;aspect-ratio:4/5;box-shadow:0 24px 60px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fan button:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.fan img{width:100%;height:100%;object-fit:cover;display:block}
+.fan .a{transform:translate(-44%,6%) rotate(-9deg)}
+.fan .b{transform:translate(44%,6%) rotate(9deg)}
+.fan .c{transform:translateY(-4%);z-index:2;width:50%}
+.stage:hover .a{transform:translate(-58%,8%) rotate(-13deg)}
+.stage:hover .b{transform:translate(58%,8%) rotate(13deg)}
+.tag{position:absolute;z-index:3;font-family:var(--hud);font-weight:700;font-size:13px;background:var(--acc);color:#120d0b;padding:4px 10px;border-radius:4px}
+.tag.t1{top:10%;right:4%}.tag.t2{bottom:10%;left:2%}
+.hint{position:absolute;bottom:-2%;right:0;z-index:3;font-size:13px;color:var(--dim)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);min-height:auto}.stage{max-width:520px}}
+</style>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="cls"><i></i>Class: Designer × Network engineer · HCMC</div>
+      <h1>Nguyen<br>Danh Huy<span>Graphic design, now leveling into game art.</span></h1>
+      <p class="pitch">I design posters and event identities for my university's clubs and tournaments. I also study network engineering and like building tools. Next quest: turning both into AI-assisted art for games.</p>
+      <div class="cta">
+        <a class="btn pri" href="#inventory">Open inventory ↓</a>
+        <a class="btn" href="#quests">Quest log</a>
+      </div>
+      <div class="chips"><span>Event key visuals</span><span>Typography</span><span>Collage</span><span>Gaming identities</span><span>CCNA</span></div>
+    </div>
+    <div class="stage" aria-label="Featured: IU Hackathon 2025 key visual">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="fan">
+        <button class="a" data-open="hack25" aria-label="Open Hackathon 2025 project"><img src="img/hack25-rose-t.webp" alt="Hackathon 2025 poster, rose colorway"></button>
+        <button class="b" data-open="hack25" aria-label="Open Hackathon 2025 project"><img src="img/hack25-system-t.webp" alt="Hackathon 2025 layout system on black"></button>
+        <button class="c" data-open="hack25" aria-label="Open Hackathon 2025 project"><img src="img/hack25-ember-t.webp" alt="Hackathon 2025 poster, ember colorway with blood moons"></button>
+      </div>
+      <span class="tag t1">Legendary drop</span>
+      <span class="tag t2">IU Hackathon 2025</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.sec{padding-block:clamp(64px,9vw,112px)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px;margin-bottom:32px}
+.sec-head p{margin:12px 0 0;color:var(--dim);max-width:40em}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font-family:var(--hud);font-weight:600;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.slot{all:unset;cursor:pointer;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);position:relative;transition:transform .2s,border-color .2s}
+.slot:hover,.slot:focus-visible{transform:translateY(-4px);border-color:var(--r)}
+.slot:focus-visible{outline:2px solid var(--r);outline-offset:3px}
+.slot .pic{aspect-ratio:1;overflow:hidden;position:relative;background:#0b0a0d}
+.slot .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.slot:hover .pic img{transform:scale(1.05)}
+.slot .n{position:absolute;top:10px;left:10px;font-family:var(--hud);font-weight:700;font-size:13px;background:rgba(10,9,12,.8);color:#ece6dc;padding:3px 8px;border-radius:3px}
+.slot .rar{position:absolute;top:10px;right:10px;font-family:var(--hud);font-weight:700;font-size:13px;background:var(--r);color:#120d0b;padding:3px 8px;border-radius:3px}
+.slot .meta{padding:14px 16px 16px;display:grid;gap:4px;border-top:3px solid var(--r)}
+.slot h3{font-size:18px;font-stretch:110%;font-weight:800}
+.slot small{font-size:14px;color:var(--dim)}
+.leg{--r:var(--acc)}.epic{--r:var(--epic)}.rare{--r:var(--rare)}
+.slot.wide{grid-column:span 2}
+.slot.wide .pic{aspect-ratio:2/1}
+@media(max-width:560px){.slot.wide{grid-column:auto}.slot.wide .pic{aspect-ratio:1}}
+</style>
+<section class="sec" id="inventory">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Inventory</h2>
+        <p>Eight projects from 2023–2025, ranked by rarity. Open any item for the full set, the brief and what I did.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter projects" id="filters">
+        <button aria-pressed="true" data-f="all">All</button>
+        <button aria-pressed="false" data-f="gaming">Gaming</button>
+        <button aria-pressed="false" data-f="events">Events</button>
+        <button aria-pressed="false" data-f="personal">Personal</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+.quests{background:var(--panel);border-block:1px solid var(--line)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.q{border:1px dashed var(--line);padding:20px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;background:var(--bg)}
+.q svg{width:48px;height:48px;color:var(--dim)}
+.q h3{font-size:18px;font-stretch:110%;font-weight:800;margin-bottom:6px}
+.q p{margin:0;font-size:15px;color:var(--dim)}
+.q .st{display:flex;justify-content:space-between;font-family:var(--hud);font-weight:600;font-size:13px;margin-top:14px;color:var(--dim)}
+.q .pb{height:6px;background:var(--line);margin-top:6px;position:relative;overflow:hidden}
+.q .pb i{position:absolute;inset:0 auto 0 0;background:var(--acc)}
+.q.main{border:1px solid var(--acc)}
+.q.main svg{color:var(--acc)}
+.qnote{margin-top:20px;font-size:14px;color:var(--dim)}
+</style>
+<section class="sec quests" id="quests">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Quest log</h2>
+        <p>Locked slots I'm unlocking next: a set of game-art projects built with generative AI tools, cleaned up by hand and made ready for a game.</p>
+      </div>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+    <p class="qnote">Progress bars are updated as each project ships.</p>
+  </div>
+</section>
+
+<style>
+.lo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tree{border:1px solid var(--line);background:var(--panel);padding:24px}
+.tree h3{font-size:22px;font-stretch:115%;margin-bottom:4px}
+.tree .lv{font-family:var(--hud);font-weight:600;font-size:14px;color:var(--t)}
+.tree ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.tree li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;font-size:15px}
+.tree li::before{content:"";width:10px;height:10px;margin-top:7px;background:var(--t);transform:rotate(45deg)}
+.tree.d{--t:var(--acc-ink)}.tree.e{--t:var(--rare)}.tree.l{--t:var(--epic)}
+.tl{margin-top:40px;display:grid;gap:0;border-left:2px solid var(--line);padding-left:0}
+.tl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:14px 0 14px 24px;position:relative}
+.tl div::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;background:var(--bg);border:2px solid var(--acc)}
+.tl b{font-family:var(--hud);font-weight:700;font-size:15px;color:var(--acc-ink)}
+.tl span{font-size:16px}
+@media(max-width:860px){.lo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.tl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="sec" id="loadout">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Loadout</h2>
+        <p>Two skill trees, one character: visual design from club and event work, and engineering from my degree and internship.</p>
+      </div>
+    </div>
+    <div class="lo">
+      <div class="tree d">
+        <h3>Design</h3><div class="lv">Main class</div>
+        <ul>
+          <li>Event key visuals and full campaigns</li>
+          <li>Typography and editorial layout</li>
+          <li>Photo collage, compositing and texture</li>
+          <li>Colorways and variants from one layout system</li>
+          <li>Gaming tournament identities</li>
+        </ul>
+      </div>
+      <div class="tree e">
+        <h3>Engineering</h3><div class="lv">Sub-class</div>
+        <ul>
+          <li>CCNA; Cisco and Juniper enterprise networks</li>
+          <li>Python, Java, C/C++, JavaScript, SQL</li>
+          <li>Aegis Share: concurrent file transfer over TCP/UDP with gRPC services</li>
+          <li>Git and tooling, ready for asset pipelines</li>
+        </ul>
+      </div>
+      <div class="tree l">
+        <h3>Now training</h3><div class="lv">Generative art</div>
+        <ul>
+          <li>Midjourney and Gemini image models</li>
+          <li>Layer.ai and OpenArt for style-consistent sets</li>
+          <li>Tripo3D and Blender for 2D → 3D</li>
+          <li>ComfyUI workflows</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl" aria-label="Timeline">
+      <div><b>2022</b><span>Started a Bachelor of Network Engineering at International University, VNU-HCM</span></div>
+      <div><b>2023</b><span>Designer at IEM Art Club; identity for The X Agents gaming tournament</span></div>
+      <div><b>2024</b><span>IT Youth Union recruitment campaign; IT Hackathon 2024 teaser</span></div>
+      <div><b>Jul–Sep 2025</b><span>Network technician intern, Vietsovpetro IT &amp; Communication Center (grade A)</span></div>
+      <div><b>2025</b><span>Key visual for IU Hackathon 2025</span></div>
+      <div><b>2025–2026</b><span>Aegis Share, secure file-transfer app (pre-thesis)</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:#0c0b0e;color:#ece6dc;padding-block:clamp(64px,9vw,104px) 32px}
+.foot h2{font-size:clamp(40px,7vw,88px)}
+.foot h2 span{color:var(--acc)}
+.contact{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 56px}
+.contact .btn{border-color:#ece6dc}
+.contact .btn.pri{border-color:var(--acc)}
+.copied{font-family:var(--hud);font-size:14px;color:var(--acc);align-self:center;min-width:6em}
+.foot .fine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #2e2a31;padding-top:20px;font-size:13px;color:#9a929c}
+</style>
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>Press start<span>.</span><br>Let's make something.</h2>
+    <div class="contact">
+      <button class="btn pri" id="copyMail">nguyendanhhuy5@gmail.com · Copy</button>
+      <a class="btn" href="https://github.com/salammi">GitHub ↗</a>
+      <span class="copied" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="fine">
+      <span>© 2026 Nguyen Danh Huy · Ho Chi Minh City</span>
+      <span>Press ` for the terminal</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(1180px,100vw - 24px);max-height:calc(100svh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(8,7,10,.82);backdrop-filter:blur(4px)}
+.dlg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.gal{position:relative;background:#0b0a0d}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:100%}
+.track::-webkit-scrollbar{display:none}
+.track figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:grid;place-items:center;min-height:min(78svh,720px);padding:16px}
+.track img{max-width:100%;max-height:min(74svh,700px);object-fit:contain;display:block}
+.gnav{position:absolute;bottom:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.gnav button{pointer-events:auto;width:44px;height:44px;border:1px solid #3a353e;background:rgba(18,16,20,.85);color:#ece6dc;border-radius:4px;font-size:18px}
+.gnav span{font-family:var(--hud);font-weight:600;font-size:14px;color:#ece6dc;background:rgba(18,16,20,.85);padding:6px 10px;border-radius:4px}
+.info{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;gap:18px}
+.info .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.info .rar{font-family:var(--hud);font-weight:700;font-size:13px;color:#120d0b;background:var(--r);padding:3px 8px;border-radius:3px;display:inline-block;margin-bottom:12px}
+.info h3{font-size:clamp(26px,3vw,36px)}
+.x{width:44px;height:44px;border:1px solid var(--line);background:var(--panel);border-radius:4px;font-size:20px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.stats div{background:var(--panel);padding:10px 12px}
+.stats dt{font-family:var(--hud);font-size:13px;font-weight:600;color:var(--dim)}
+.stats dd{margin:0;font-weight:700;font-size:15px}
+.info p{margin:0}
+.info .did{font-size:15px}
+.info .did li{margin-bottom:6px}
+.info .credit{font-size:13px;color:var(--dim);border-left:3px solid var(--r);padding-left:10px}
+@media(max-width:860px){.dlg{grid-template-columns:minmax(0,1fr)}.track figure{min-height:52svh}.track img{max-height:50svh}}
+</style>
+<dialog id="dlg" aria-labelledby="dTitle">
+  <div class="dlg">
+    <div class="gal">
+      <div class="track" id="track" tabindex="0" aria-label="Gallery"></div>
+      <div class="gnav"><button id="prev" aria-label="Previous image">←</button><span id="count"></span><button id="next" aria-label="Next image">→</button></div>
+    </div>
+    <div class="info" id="info"></div>
+  </div>
+</dialog>
+
+<style>
+.term{position:fixed;inset:auto 16px 16px auto;z-index:50;width:min(560px,calc(100vw - 32px));height:min(380px,60svh);background:#0c0b0e;color:#d8f5d0;border:1px solid #3a353e;box-shadow:0 30px 80px rgba(0,0,0,.6);display:none;flex-direction:column;font-family:var(--mono);font-size:14px}
+.term.on{display:flex}
+.term .tb{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;border-bottom:1px solid #2e2a31;color:#9a929c;font-size:13px}
+.term .tb button{width:36px;height:36px;border:0;background:none;color:#9a929c;font-size:18px}
+.term .out{flex:1;overflow:auto;padding:12px;white-space:pre-wrap;line-height:1.5}
+.term .out .c{color:#ff7a55}
+.term form{display:flex;gap:8px;padding:8px 12px;border-top:1px solid #2e2a31}
+.term form span{color:#ff7a55}
+.term input{flex:1;background:none;border:0;color:#ece6dc;font:16px var(--mono);outline:none}
+</style>
+<div class="term" id="term" role="dialog" aria-label="Terminal">
+  <div class="tb"><span>huy@portfolio: ~</span><button id="termClose" aria-label="Close terminal">×</button></div>
+  <div class="out" id="tout" aria-live="polite"></div>
+  <form id="tform"><span>$</span><input id="tin" autocomplete="off" spellcheck="false" aria-label="Command"></form>
+</div>
+
+<script>
+{
+const items=[
+ {id:'hack25',cat:'events',r:'leg',rn:'Legendary',title:'Limitless Creation',sub:'IU Hackathon 2025 · key visual',year:'2025',for:'International University · IT Youth Union',kind:'Event key visual',
+  imgs:[['hack25-ember','Ember colorway: blood-moon photo, grain and orange type'],['hack25-rose','Rose colorway: the same system printed in a risograph-like pink'],['hack25-system','The layout system on black: headline, pixel cursor, wireframe globe and value tags']],
+  brief:'The hackathon needed one look that could stretch across posters, social posts and merch.',
+  did:['Built a modular layout first: stacked headline, pixel-cursor mark, wireframe globe and value tags','Ran the system through two colorways with photo texture, grain and a lunar backdrop','Kept the type and grid identical so every variant reads as the same event']},
+ {id:'xagents',cat:'gaming',r:'leg',rn:'Legendary',wide:true,title:'The X Agents',sub:'IT Gaming Tournament 2023 · identity',year:'2023',for:'International University student tournament',kind:'Gaming tournament identity',
+  imgs:[['xagents-key','Key visual: the X mark over a red battlefield'],['xagents-banner','Wide banner: prize pool, sponsors and tournament roadmap'],['xagents-agent','Social post: character silhouette behind the X mark'],['xagents-map','Teaser: tactical-map linework with location callouts'],['xagents-valorant','Poster: sliced character panels over repeated game title']],
+  brief:'A student VALORANT tournament needed an identity that felt like official esports, on a student budget.',
+  did:['Designed the X mark from angular shards, plus the condensed wordmark lockup','Made the key visual, social posts and a map-based teaser in one HUD language','Laid out the roadmap banner with dates, bracket stages and the 100,000,000 VND prize pool'],
+  credit:'Fan event artwork. VALORANT characters, maps and logo belong to Riot Games.'},
+ {id:'recruit',cat:'events',r:'leg',rn:'Legendary',title:'Recruitment 2024',sub:'IT Youth Union · campaign',year:'2024',for:'IT Youth Union, International University',kind:'Recruitment campaign',
+  imgs:[['recruit-cover','Cover: glitching CRT screens in an icy crystal scene under a frosted info card'],['recruit-type','Hand-drawn Recruitment wordmark over night water']],
+  brief:'Recruit new members across operations, PR, planning and HR with a campaign that looked nothing like a typical notice.',
+  did:['Composed a cold, crystal-and-CRT scene as the campaign hero','Drew a bubbly custom wordmark and set it over moving water','Designed the frosted-glass info card that carries the details']},
+ {id:'hack24',cat:'events',r:'epic',rn:'Epic',title:'Coming Soon.exe',sub:'IT Hackathon 2024 · teaser',year:'2024',for:'International University',kind:'Event teaser poster',
+  imgs:[['hack24-teaser','Teaser written as an SQL query and an MS-DOS screen with halftone portrait and ASCII type']],
+  brief:'A teaser before dates and prizes were announced, aimed at IT students.',
+  did:['Wrote the copy as an SQL query and an MS-DOS boot screen','Paired a halftone portrait with ASCII-art numerals and Japanese system text','Kept every unknown as TBA so the poster still works as a tease']},
+ {id:'rollin',cat:'events',r:'epic',rn:'Epic',title:"Rollin'",sub:'IEM Art Club showcase · "Life is not linear"',year:'2023',for:'IEM Art Club',kind:'Showcase campaign',
+  imgs:[['rollin-poster','Main poster over a theme-park lake with flowing display type'],['rollin-tickets','Receipt-style tickets with a countdown, over the roller coaster']],
+  brief:'Promote the art club showcase on 17 May 2023, room A1.409.',
+  did:['Designed the poster around a theme-park photo and a looping display face','Turned the invite into a printed receipt, with "4 days left" as the countdown post']},
+ {id:'orenda',cat:'events',r:'epic',rn:'Epic',title:'Orenda',sub:'IEM Art Club · poster',year:'2023',for:'IEM Art Club, VNU International University',kind:'Poster',
+  imgs:[['orenda','A red king among black glass chess pieces above an editorial title block']],
+  brief:'"Your life, your choices": one poster built on a single strong image.',
+  did:['Graded the chess scene to black and chrome with one red king','Built an editorial footer with contour map, barcode and repeating line']},
+ {id:'iemac',cat:'events',r:'rare',rn:'Rare',wide:true,title:'Art Club Generation 2023',sub:'IEM Art Club · welcome post',year:'2023',for:'IEM Art Club',kind:'Welcome graphic',
+  imgs:[['iemac-gen','Ultra-condensed club name on a blue grid with liquid-glass shapes']],
+  brief:'Welcome the 2023 intake of graphic designers.',
+  did:['Set an ultra-condensed club name against a blue grid with liquid-glass forms','Hand-drew a blobby "Passion" wordmark as the focal point']},
+ {id:'grape',cat:'personal',r:'epic',rn:'Epic',title:'Grape Soda',sub:'Product poster · personal',year:'Personal',for:'salami.corp (fictional brand)',kind:'Product poster',
+  imgs:[['grape-soda','An 18-key mechanical keyboard render on lavender with repeated katakana']],
+  brief:'An ad for an imaginary 18-key keyboard from my own fictional brand.',
+  did:['Built a lavender palette around a soft 3D keyboard render','Repeated katakana as a backdrop and framed it with HUD-like corners']},
+ {id:'mail',cat:'personal',r:'rare',rn:'Rare',title:'You Got Mail!',sub:'Collage · personal',year:'Personal',for:'Self-initiated',kind:'Photo collage',
+  imgs:[['you-got-mail','Retro living room under a sky of moons, with a gramophone and ransom-note lettering']],
+  brief:'A surreal mid-century collage experiment.',
+  did:['Combined vintage interiors, a city skyline and a chain of moons','Cut ransom-note lettering for the title']},
+ {id:'salem',cat:'personal',r:'rare',rn:'Rare',title:"I'm Still in the Night",sub:'Unofficial cover art · SALEM',year:'Personal',for:'Fan work',kind:'Album cover',
+  imgs:[['salem','Red-and-black cover with a classical statue, a dagger and an engraved inferno panel']],
+  brief:'A self-initiated cover for a song I like.',
+  did:['Duotoned a classical statue with an engraved fire scene','Set distressed red type and a repeating name column'],
+  credit:'Unofficial fan artwork; not affiliated with the artist.'}
+];
+const quests=[
+ ['Style-locked asset pack','A cyberpunk courier set in Saigon: 2 characters, 6 props and 2 environments that all follow one style guide.',true],
+ ['Cleanup breakdowns','Raw AI output to game-ready asset, step by step: fixes, color grading, compositing, transparent PNGs.'],
+ ['Pick the winner','20+ generations narrowed to one, with notes on why the others failed.'],
+ ['2D → 3D','One character from Tripo3D, fixed and rendered in Blender.'],
+ ['Tiny game','A one-screen game jam entry using the asset pack.'],
+ ['Asset library tool','A script that names, tags and searches generated images by prompt, model and seed.']
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grid=$('#grid');
+const draw=f=>{grid.innerHTML=items.filter(i=>f==='all'||i.cat===f).map((it)=>`
+ <button class="slot ${it.r}${it.wide&&f==='all'?' wide':''}" data-open="${it.id}" aria-label="Open ${esc(it.title)}">
+  <div class="pic"><img loading="lazy" src="img/${it.imgs[0][0]}-t.webp" alt="${esc(it.imgs[0][1])}"><span class="n">×${it.imgs.length}</span><span class="rar">${it.rn}</span></div>
+  <div class="meta"><h3>${esc(it.title)}</h3><small>${esc(it.sub)}</small></div>
+ </button>`).join('')};
+draw('all');
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ for(const x of $('#filters').children)x.setAttribute('aria-pressed',x===b);draw(b.dataset.f);
+ try{localStorage.setItem('ndh-f',b.dataset.f)}catch(_){}});
+try{const f=localStorage.getItem('ndh-f');if(f&&f!=='all')$(`#filters [data-f="${f}"]`)?.click()}catch(_){}
+
+$('#qgrid').innerHTML=quests.map(([t,d,m])=>`<div class="q${m?' main':''}">
+ <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="2"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="2.5" fill="currentColor"/></svg>
+ <div><h3>${t}</h3><p>${d}</p><div class="st"><span>${m?'Main quest':'Side quest'}</span><span>Locked · 0%</span></div><div class="pb"><i style="width:${m?4:0}%"></i></div></div></div>`).join('');
+
+/* project dialog */
+const dlg=$('#dlg'),track=$('#track');let cur=null;
+const open=id=>{const it=items.find(i=>i.id===id);if(!it)return;cur=it;
+ dlg.className='';dlg.classList.add(it.r);
+ track.innerHTML=it.imgs.map(([f,a])=>`<figure><img src="img/${f}.webp" alt="${esc(a)}"></figure>`).join('');
+ $('#info').innerHTML=`<div class="top"><div><span class="rar">${it.rn}</span><h3 id="dTitle">${esc(it.title)}</h3></div><button class="x" id="dClose" aria-label="Close">×</button></div>
+ <dl class="stats"><div><dt>Type</dt><dd>${esc(it.kind)}</dd></div><div><dt>Year</dt><dd>${esc(it.year)}</dd></div><div><dt>For</dt><dd>${esc(it.for)}</dd></div><div><dt>Pieces</dt><dd>${it.imgs.length}</dd></div></dl>
+ <p>${esc(it.brief)}</p><ul class="did">${it.did.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${it.credit?`<p class="credit">${esc(it.credit)}</p>`:''}`;
+ $('#dClose').onclick=()=>dlg.close();
+ dlg.showModal();track.scrollLeft=0;count();
+ try{history.replaceState(null,'','#'+id)}catch(_){}};
+const count=()=>{const n=cur.imgs.length,i=Math.round(track.scrollLeft/track.clientWidth);$('#count').textContent=`${i+1} / ${n}`;
+ $('#prev').hidden=$('#next').hidden=n<2};
+const step=d=>track.scrollBy({left:d*track.clientWidth,behavior:'smooth'});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+track.addEventListener('scroll',()=>cur&&count(),{passive:true});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)});
+if(location.hash&&items.some(i=>i.id===location.hash.slice(1)))open(location.hash.slice(1));
+
+/* copy email */
+$('#copyMail').onclick=async()=>{try{await navigator.clipboard.writeText('nguyendanhhuy5@gmail.com');$('#copied').textContent='Copied ✓'}catch(_){$('#copied').textContent='Select & copy'}};
+
+/* wireframe globe — the hackathon motif, spinning */
+const cv=$('#globe'),ctx=cv.getContext('2d');let W=0,rot=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)};
+const ro=new ResizeObserver(()=>{size();paint()});ro.observe(cv);
+const paint=()=>{if(!W)return;const c=W/2,R=W*.42;ctx.clearRect(0,0,W,W);
+ ctx.strokeStyle=getComputedStyle($('.bar')).borderBottomColor;ctx.lineWidth=1.4;
+ for(let la=-75;la<=75;la+=15){const y=c-R*Math.sin(la*Math.PI/180),rr=R*Math.cos(la*Math.PI/180);ctx.beginPath();ctx.ellipse(c,y,rr,rr*.18,0,0,Math.PI*2);ctx.stroke()}
+ for(let lo=0;lo<180;lo+=15){const a=(lo+rot)*Math.PI/180;ctx.beginPath();ctx.ellipse(c,c,Math.abs(R*Math.cos(a)),R,0,0,Math.PI*2);ctx.stroke()}
+ ctx.strokeStyle='#ff5a2e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c,c,R,0,Math.PI*2);ctx.stroke()};
+const loop=()=>{rot=(rot+.12)%15;paint();requestAnimationFrame(loop)};
+if(still)paint();else requestAnimationFrame(loop);
+
+/* terminal easter egg */
+const term=$('#term'),out=$('#tout'),tin=$('#tin');
+const say=(t,c)=>{const d=document.createElement('div');if(c)d.className='c';d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight};
+const cmds={
+ help:()=>'commands: whoami, ls, open <id>, quests, ping athena, contact, clear, exit',
+ whoami:()=>'Nguyen Danh Huy — graphic designer × network engineer (CCNA), HCMC.\nLeveling into generative game art.',
+ ls:()=>items.map(i=>`${i.id.padEnd(9)} ${i.rn.padEnd(10)} ${i.title}`).join('\n'),
+ quests:()=>quests.map((q,i)=>`[${i?' ':'!'}] ${q[0]}  — locked`).join('\n'),
+ contact:()=>'mail   nguyendanhhuy5@gmail.com\ngithub github.com/salammi',
+ clear:()=>{out.textContent='';return ''},
+ exit:()=>{term.classList.remove('on');$('#termOpen').focus();return ''}
+};
+const run=v=>{v=v.trim();if(!v)return;say('$ '+v,1);const [c,...a]=v.split(/\s+/);
+ if(c==='open'){const it=items.find(i=>i.id===a[0]);if(it){say('opening '+it.title+'…');open(it.id)}else say('usage: open <id>  (try ls)');return}
+ if(c==='ping'){const h=a[0]||'localhost';[18,14,16,12].forEach((ms,i)=>setTimeout(()=>say(`reply from ${h}: bytes=32 time=${ms}ms ttl=64${i===3?'\n4 packets sent, 0 lost. Ready when you are.':''}`),300*(i+1)));return}
+ const f=cmds[c];const r=f?f():`command not found: ${c} (try help)`;if(r)say(r)};
+const toggle=()=>{term.classList.toggle('on');if(term.classList.contains('on')){if(!out.textContent)say('portfolio shell v1.0 — type help');tin.focus()}};
+$('#termOpen').onclick=toggle;$('#termClose').onclick=toggle;
+$('#tform').addEventListener('submit',e=>{e.preventDefault();run(tin.value);tin.value=''});
+document.addEventListener('keydown',e=>{if(e.key==='`'&&document.activeElement!==tin&&!dlg.open){e.preventDefault();toggle()}if(e.key==='Escape'&&term.classList.contains('on'))toggle()});
+}
+</script>
+</body>
+</html>
