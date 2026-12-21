@@ -138,7 +138,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sec-head">
       <div>
         <h2>Inventory</h2>
-        <p>Eight projects from 2023–2025, ranked by rarity. Open any item for the full set, the brief and what I did.</p>
+        <p>Eleven projects from 2023–2026, ranked by rarity. Open any item for the full set, the brief and what I did.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter projects" id="filters">
         <button aria-pressed="true" data-f="all">All</button>
@@ -293,6 +293,8 @@ dialog::backdrop{background:rgba(8,7,10,.82);backdrop-filter:blur(4px)}
 .info p{margin:0}
 .info .did{font-size:15px}
 .info .did li{margin-bottom:6px}
+.info .links{display:flex;flex-wrap:wrap;gap:10px}
+.info .links a{min-height:44px;font-size:14px}
 .info .credit{font-size:13px;color:var(--dim);border-left:3px solid var(--r);padding-left:10px}
 @media(max-width:860px){.dlg{grid-template-columns:minmax(0,1fr)}.track figure{min-height:52svh}.track img{max-height:50svh}}
 </style>
@@ -335,6 +337,12 @@ const items=[
   brief:'A student VALORANT tournament needed an identity that felt like official esports, on a student budget.',
   did:['Designed the X mark from angular shards, plus the condensed wordmark lockup','Made the key visual, social posts and a map-based teaser in one HUD language','Laid out the roadmap banner with dates, bracket stages and the 100,000,000 VND prize pool'],
   credit:'Fan event artwork. VALORANT characters, maps and logo belong to Riot Games.'},
+ {id:'salami',cat:'gaming',r:'epic',rn:'Epic',title:'light salami',sub:'Team Fortress 2 HUD mod',year:'2026',for:'TF2 community · tf2huds.dev',kind:'Game UI mod (HUD)',
+  imgs:[['light-salami','Cover card for light salami: a minimal dark HUD with health and ammo blocks']],
+  brief:'A minimal, lightweight HUD for Team Fortress 2, edited from Hypnotize\'s LightHUD to cut clutter and run smoother.',
+  did:['Stripped non-essential HUD elements for fewer freezes and extra FPS','Restyled the main menu, loadout and in-game HUD, inspired by the sayo and collyhud HUDs','Supports Windows, macOS and Linux at 4:3, 16:9 and 16:10','Published on tf2huds.dev; customization options and a Linux/macOS font fix are next'],
+  links:[['Download on tf2huds.dev','https://tf2huds.dev/hud/light-salami'],['Source on GitHub','https://github.com/danhhuy4624/light-salami']],
+  credit:'Built on Hypnotize\'s LightHUD; chat from jofre\'s HUD. Team Fortress 2 belongs to Valve.'},
  {id:'recruit',cat:'events',r:'leg',rn:'Legendary',title:'Recruitment 2024',sub:'IT Youth Union · campaign',year:'2024',for:'IT Youth Union, International University',kind:'Recruitment campaign',
   imgs:[['recruit-cover','Cover: glitching CRT screens in an icy crystal scene under a frosted info card'],['recruit-type','Hand-drawn Recruitment wordmark over night water']],
   brief:'Recruit new members across operations, PR, planning and HR with a campaign that looked nothing like a typical notice.',
@@ -402,7 +410,7 @@ const open=id=>{const it=items.find(i=>i.id===id);if(!it)return;cur=it;
  track.innerHTML=it.imgs.map(([f,a])=>`<figure><img src="img/${f}.webp" alt="${esc(a)}"></figure>`).join('');
  $('#info').innerHTML=`<div class="top"><div><span class="rar">${it.rn}</span><h3 id="dTitle">${esc(it.title)}</h3></div><button class="x" id="dClose" aria-label="Close">×</button></div>
  <dl class="stats"><div><dt>Type</dt><dd>${esc(it.kind)}</dd></div><div><dt>Year</dt><dd>${esc(it.year)}</dd></div><div><dt>For</dt><dd>${esc(it.for)}</dd></div><div><dt>Pieces</dt><dd>${it.imgs.length}</dd></div></dl>
- <p>${esc(it.brief)}</p><ul class="did">${it.did.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${it.credit?`<p class="credit">${esc(it.credit)}</p>`:''}`;
+ <p>${esc(it.brief)}</p><ul class="did">${it.did.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${it.links?`<div class="links">${it.links.map(([t,u])=>`<a class="btn" href="${esc(u)}">${esc(t)} ↗</a>`).join('')}</div>`:''}${it.credit?`<p class="credit">${esc(it.credit)}</p>`:''}`;
  $('#dClose').onclick=()=>dlg.close();
  dlg.showModal();track.scrollLeft=0;count();
  try{history.replaceState(null,'','#'+id)}catch(_){}};
